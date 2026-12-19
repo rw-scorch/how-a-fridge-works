@@ -3,144 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How a fridge works</title>
-<meta name="description" content="An interactive look at the refrigeration cycle. See how a fridge moves heat out of the box and into your kitchen.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<title>fridge</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="top">
-  <h1>A fridge does not make cold.<br>It moves heat.</h1>
-  <p class="lede">Inside the back wall, one fluid loops around a sealed pipe. It picks up heat from your food, carries it out, and drops it into the kitchen. Poke the loop below, turn the thermostat, and open the door.</p>
-</header>
+<svg id="loopsvg" viewBox="0 0 800 440">
+  <rect class="cold" x="40" y="24" width="720" height="160"/>
+  <rect class="hot" x="40" y="286" width="720" height="130"/>
+  <text x="55" y="50">inside fridge</text>
+  <text x="55" y="402">kitchen</text>
 
-<main>
-  <section class="stage" aria-labelledby="loop-title">
-    <h2 id="loop-title" class="sr">The refrigerant loop</h2>
+  <path id="loop" class="pipe" d="M120 100 H680 V360 H120 Z"/>
 
-    <div class="diagram">
-      <svg id="loopsvg" viewBox="0 0 800 440" role="img" aria-label="Diagram of the refrigerant loop with evaporator, compressor, condenser and expansion valve">
-        <rect class="zone-cold" x="40" y="24" width="720" height="160" rx="10"/>
-        <rect class="zone-hot" x="40" y="286" width="720" height="130" rx="10"/>
-        <text class="zone-label cold-t" x="60" y="52">Inside the fridge</text>
-        <text class="zone-label hot-t" x="60" y="400">Kitchen air behind the fridge</text>
+  <g class="part" data-part="evaporator">
+    <rect x="250" y="78" width="300" height="44"/>
+    <text x="400" y="68" text-anchor="middle">evaporator</text>
+  </g>
+  <g class="part" data-part="compressor">
+    <circle cx="680" cy="230" r="40"/>
+    <text x="632" y="235" text-anchor="end">compressor</text>
+  </g>
+  <g class="part" data-part="condenser">
+    <rect x="250" y="338" width="300" height="44"/>
+    <text x="400" y="330" text-anchor="middle">condenser</text>
+  </g>
+  <g class="part" data-part="valve">
+    <rect x="80" y="205" width="80" height="50"/>
+    <text x="175" y="235">valve</text>
+  </g>
 
-        <path id="loop" class="pipe" d="M120 100 H680 V360 H120 Z"/>
+  <g id="particles"></g>
+</svg>
 
-        <g class="heat heat-in">
-          <line x1="320" y1="160" x2="320" y2="130"/>
-          <line x1="400" y1="160" x2="400" y2="130"/>
-          <line x1="480" y1="160" x2="480" y2="130"/>
-        </g>
-        <g class="heat heat-out">
-          <line x1="320" y1="386" x2="320" y2="412"/>
-          <line x1="400" y1="386" x2="400" y2="412"/>
-          <line x1="480" y1="386" x2="480" y2="412"/>
-        </g>
+<p id="info">click a part</p>
 
-        <g class="part" data-part="evaporator" role="button" tabindex="0" aria-label="Evaporator">
-          <rect x="250" y="78" width="300" height="44" rx="8"/>
-          <path d="M270 100 q15 -14 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" class="coil"/>
-          <text x="400" y="72" text-anchor="middle">Evaporator</text>
-        </g>
+<div class="controls">
+  <label>thermostat <input type="range" id="setpoint" min="1" max="8" value="4"> <span id="setout">4</span></label>
+  <label>room temp <input type="range" id="room" min="15" max="35" value="22"> <span id="roomout">22</span></label>
+  <label>compressor power <input type="range" id="power" min="1" max="3" step="0.5" value="1"> <span id="powout">1</span></label>
+  <label>flow speed <input type="range" id="flow" min="1" max="3" step="0.5" value="1"> <span id="flowout">1</span></label>
+  <div>
+    <button id="door">open door</button>
+    <button id="pause">pause</button>
+    <button id="reset">reset</button>
+  </div>
+  <p>inside: <b id="tnow">8.0</b> &nbsp; compressor: <b id="cstate">on</b></p>
+</div>
 
-        <g class="part" data-part="compressor" role="button" tabindex="0" aria-label="Compressor">
-          <circle cx="680" cy="230" r="38"/>
-          <path d="M664 244 L664 216 L680 232 L696 216 L696 244" class="coil"/>
-          <text x="660" y="278" text-anchor="end">Compressor</text>
-        </g>
-
-        <g class="part" data-part="condenser" role="button" tabindex="0" aria-label="Condenser">
-          <rect x="250" y="338" width="300" height="44" rx="8"/>
-          <path d="M270 360 q15 -14 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" class="coil"/>
-          <text x="400" y="330" text-anchor="middle">Condenser</text>
-        </g>
-
-        <g class="part" data-part="valve" role="button" tabindex="0" aria-label="Expansion valve">
-          <rect x="88" y="206" width="64" height="48" rx="8"/>
-          <path d="M100 214 L140 246 L100 246 L140 214 Z" class="coil"/>
-          <text x="170" y="236" text-anchor="start">Expansion valve</text>
-        </g>
-
-        <text id="centerstate" class="center-state" x="480" y="224" text-anchor="middle">Compressor running</text>
-        <text id="centersub" class="center-sub" x="480" y="248" text-anchor="middle">Heat is moving out</text>
-
-        <g id="particles"></g>
-      </svg>
-      <p class="key"><span class="dot liquid"></span>Filled dot: liquid <span class="dot gas"></span>Ring: gas <span class="swatch cold-s"></span>Cold <span class="swatch hot-s"></span>Hot</p>
-    </div>
-
-    <aside class="panel">
-      <div class="controls">
-        <div class="row">
-          <label for="setpoint">Thermostat</label>
-          <output id="setout" for="setpoint">4&deg;C</output>
-        </div>
-        <input type="range" id="setpoint" min="1" max="8" step="1" value="4">
-
-        <div class="btns">
-          <button type="button" id="door" aria-pressed="false">Open the door</button>
-          <button type="button" id="pause" aria-pressed="false">Pause</button>
-        </div>
-
-        <dl class="read">
-          <div><dt>Inside now</dt><dd id="tnow">8.0&deg;C</dd></div>
-          <div><dt>Compressor</dt><dd id="cstate">On</dd></div>
-          <div><dt>Running, last minute</dt><dd id="duty">0%</dd></div>
-        </dl>
-      </div>
-
-      <div class="info" aria-live="polite">
-        <h3 id="infotitle">Pick a part</h3>
-        <p id="infobody">Select the evaporator, compressor, condenser or expansion valve to see what happens to the refrigerant there.</p>
-        <p id="infostate" class="infostate"></p>
-      </div>
-    </aside>
-  </section>
-
-  <section class="why" aria-labelledby="why-title">
-    <div class="why-text">
-      <h2 id="why-title">Why it clicks on and off</h2>
-      <p>The thermostat only watches the temperature inside. When the box warms about 1.5&deg;C above your setting, the compressor starts. When it has cooled about 1.5&deg;C below, the compressor stops. That gives the slow sawtooth you see in the chart.</p>
-      <p>Try opening the door. Warm kitchen air floods in faster than the compressor can remove heat, so the line climbs and the compressor never rests.</p>
-      <p class="note">One second on screen is thirty seconds of fridge time, so the chart covers the last thirty minutes.</p>
-    </div>
-    <div class="chartbox">
-      <canvas id="chart" aria-label="Chart of inside temperature over the last thirty minutes of fridge time" role="img"></canvas>
-    </div>
-  </section>
-
-  <section class="facts" aria-labelledby="facts-title">
-    <h2 id="facts-title">Three things people get wrong</h2>
-    <div class="factlist">
-      <article>
-        <h3>The cold is not made</h3>
-        <p>Cold is only the absence of heat. The loop takes heat from the inside and relocates it. That is why the back of a fridge feels warm.</p>
-      </article>
-      <article>
-        <h3>The valve does the chilling</h3>
-        <p>The compressor adds pressure. The narrow valve takes it away again. When liquid refrigerant suddenly meets low pressure, part of it flashes to vapor and the rest drops far below freezing.</p>
-      </article>
-      <article>
-        <h3>An open fridge warms the room</h3>
-        <p>All the heat it pumps out, plus the electricity the compressor burns, ends up in the room. Nothing leaves the building.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="quiz" aria-labelledby="quiz-title">
-    <h2 id="quiz-title">Check what stuck</h2>
-    <div id="quizbox"></div>
-    <p id="score" class="score" aria-live="polite"></p>
-  </section>
-</main>
-
-<footer>
-  <p>Temperatures in the diagram are typical values for a home fridge. Real machines vary by refrigerant and design.</p>
-</footer>
+<canvas id="chart"></canvas>
 
 <script src="app.js"></script>
 </body>
